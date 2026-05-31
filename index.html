@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logistik Daily Blog — M.Sc. TuL UDE</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d0f12;--surface:#141720;--surface2:#1c2030;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --text:#e8eaf0;--muted:#7a8099;--accent:#4f7cff;--accent2:#00d4a0;
+  --accent3:#ff6b6b;--gold:#f0b429;
+  --font-display:'DM Serif Display',Georgia,serif;
+  --font-body:'DM Sans',system-ui,sans-serif;
+  --radius:12px;--radius-sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.7;min-height:100vh;}
+
+/* SETUP */
+#setup-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;
+  background:radial-gradient(ellipse at 30% 50%,rgba(79,124,255,0.08) 0%,transparent 60%),
+             radial-gradient(ellipse at 70% 20%,rgba(0,212,160,0.06) 0%,transparent 50%),var(--bg);}
+.setup-card{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:3rem;max-width:540px;width:100%;}
+.setup-logo{font-family:var(--font-display);font-size:28px;color:var(--text);margin-bottom:4px;}
+.setup-logo span{color:var(--accent);}
+.setup-sub{font-size:13px;color:var(--muted);margin-bottom:2rem;}
+.free-badge{display:inline-block;background:rgba(0,212,160,0.15);color:var(--accent2);border:1px solid rgba(0,212,160,0.3);border-radius:20px;font-size:11px;font-weight:600;padding:3px 10px;margin-bottom:1.75rem;text-transform:uppercase;letter-spacing:0.06em;}
+.setup-label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;}
+.setup-input{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 16px;color:var(--text);font-family:var(--font-body);font-size:14px;margin-bottom:6px;outline:none;transition:border-color 0.2s;}
+.setup-input:focus{border-color:var(--accent);}
+.setup-hint{font-size:12px;color:var(--muted);margin-bottom:1.5rem;line-height:1.6;}
+.setup-hint a{color:var(--accent);text-decoration:none;}
+.setup-steps{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem 1.25rem;margin-bottom:1.75rem;}
+.setup-step{display:flex;gap:10px;margin-bottom:10px;font-size:13px;color:var(--muted);line-height:1.5;}
+.setup-step:last-child{margin-bottom:0;}
+.step-n{width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.btn-primary{width:100%;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);padding:14px;font-family:var(--font-body);font-size:15px;font-weight:500;cursor:pointer;transition:opacity 0.2s;}
+.btn-primary:hover{opacity:0.88;}
+.btn-primary:disabled{opacity:0.5;cursor:not-allowed;}
+
+/* APP */
+#app{display:none;min-height:100vh;}
+.progress-bar{position:fixed;top:0;left:0;height:2px;background:var(--accent);width:0;transition:width 0.3s ease;z-index:200;}
+.topbar{position:sticky;top:0;z-index:100;background:rgba(13,15,18,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:60px;}
+.topbar-logo{font-family:var(--font-display);font-size:20px;color:var(--text);}
+.topbar-logo span{color:var(--accent);}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.date-chip{font-size:12px;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:4px 12px;}
+.btn-sm{background:none;border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--muted);padding:5px 11px;font-size:12px;cursor:pointer;font-family:var(--font-body);transition:color 0.2s;}
+.btn-sm:hover{color:var(--text);}
+.main-layout{max-width:860px;margin:0 auto;padding:2rem 1.5rem 4rem;}
+.section-eyebrow{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px;}
+.pills-wrap{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:1.75rem;}
+.pill{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:1px solid var(--border2);background:var(--surface);color:var(--muted);cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+.pill:hover{color:var(--text);border-color:rgba(255,255,255,0.2);}
+.pill.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+/* CARD */
+.content-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;animation:fadeUp 0.3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.loading-state{padding:4rem 2rem;text-align:center;}
+.loader{width:36px;height:36px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 1.25rem;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-title{font-family:var(--font-display);font-size:20px;color:var(--text);margin-bottom:6px;}
+.loading-sub{font-size:13px;color:var(--muted);}
+.loading-steps{margin-top:1.5rem;display:flex;flex-direction:column;gap:6px;align-items:center;}
+.loading-step{font-size:12px;color:var(--muted);padding:4px 14px;background:var(--surface2);border-radius:20px;opacity:0;animation:fadeIn 0.4s ease forwards;}
+@keyframes fadeIn{to{opacity:1}}
+.article-header{padding:1.75rem 2rem 1.25rem;border-bottom:1px solid var(--border);}
+.topic-tag{display:inline-block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent);background:rgba(79,124,255,0.1);border:1px solid rgba(79,124,255,0.2);border-radius:20px;padding:3px 10px;margin-bottom:10px;}
+.article-title{font-family:var(--font-display);font-size:26px;line-height:1.3;color:var(--text);margin-bottom:8px;}
+.article-meta{font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+.meta-dot{width:3px;height:3px;border-radius:50%;background:var(--border2);}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--border);}
+.stat-cell{padding:1rem 1.25rem;border-right:1px solid var(--border);}
+.stat-cell:last-child{border-right:none;}
+.stat-val{font-family:var(--font-display);font-size:22px;color:var(--accent2);line-height:1;margin-bottom:4px;}
+.stat-lbl{font-size:11px;color:var(--muted);line-height:1.4;}
+.article-body{padding:1.5rem 2rem;border-bottom:1px solid var(--border);}
+.body-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.lang-toggle{font-size:11px;font-weight:500;color:var(--accent);background:none;border:1px solid rgba(79,124,255,0.3);border-radius:20px;padding:2px 10px;cursor:pointer;font-family:var(--font-body);}
+.de-text{font-size:15px;line-height:1.8;color:var(--text);}
+.de-text p{margin-bottom:1rem;}
+.de-text p:last-child{margin-bottom:0;}
+.en-text{display:none;margin-top:1rem;padding:1rem 1.25rem;background:var(--surface2);border-left:3px solid var(--accent);border-radius:0 var(--radius-sm) var(--radius-sm) 0;font-size:13px;color:var(--muted);line-height:1.7;}
+.vocab-section{padding:1.25rem 2rem;border-bottom:1px solid var(--border);}
+.vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:10px;}
+.vocab-item{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;}
+.vocab-de{font-size:14px;font-weight:500;color:var(--text);}
+.vocab-en{font-size:12px;color:var(--accent2);margin-top:1px;}
+.vocab-ex{font-size:11px;color:var(--muted);margin-top:4px;font-style:italic;line-height:1.5;}
+.phrase-section{padding:1.25rem 2rem;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(79,124,255,0.04) 0%,transparent 60%);}
+.phrase-box{border-left:3px solid var(--accent);padding:12px 16px;background:rgba(79,124,255,0.06);border-radius:0 var(--radius-sm) var(--radius-sm) 0;font-style:italic;font-size:14px;line-height:1.7;color:var(--text);margin-top:10px;}
+.phrase-en{font-size:12px;color:var(--muted);margin-top:8px;font-style:normal;}
+.speak-tip{font-size:11px;color:var(--accent);margin-top:8px;font-weight:500;}
+.skills-section{padding:1.25rem 2rem;border-bottom:1px solid var(--border);}
+.skill-item{display:flex;gap:14px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border);}
+.skill-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.skill-num{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;}
+.skill-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:5px;}
+.skill-text{font-size:13px;color:var(--muted);line-height:1.65;}
+.skill-text strong{color:var(--text);font-weight:500;}
+.tips-section{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--border);}
+.tip-box{padding:1.25rem 1.5rem;}
+.tip-box:first-child{border-right:1px solid var(--border);}
+.tip-tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;}
+.tip-tag.interview{color:var(--accent);}
+.tip-tag.anschreiben{color:var(--accent2);}
+.tip-text{font-size:12px;line-height:1.65;color:var(--muted);}
+.actions-section{padding:1.25rem 2rem;border-bottom:1px solid var(--border);}
+.action-item{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;}
+.action-item:last-child{margin-bottom:0;}
+.action-badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px;white-space:nowrap;flex-shrink:0;margin-top:3px;}
+.action-badge.today{background:rgba(79,124,255,0.15);color:var(--accent);}
+.action-badge.week{background:rgba(0,212,160,0.15);color:var(--accent2);}
+.action-badge.long{background:rgba(240,180,41,0.15);color:var(--gold);}
+.action-text{font-size:13px;color:var(--text);line-height:1.6;}
+.quiz-section{padding:1.25rem 2rem;}
+.quiz-q{font-size:14px;font-weight:500;color:var(--text);margin-bottom:12px;line-height:1.5;}
+.quiz-opts{display:flex;flex-direction:column;gap:7px;}
+.quiz-opt{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 14px;text-align:left;color:var(--muted);font-size:13px;font-family:var(--font-body);cursor:pointer;transition:all 0.15s;}
+.quiz-opt:hover:not(:disabled){border-color:rgba(255,255,255,0.2);color:var(--text);}
+.quiz-opt.correct{border-color:var(--accent2);background:rgba(0,212,160,0.08);color:var(--accent2);}
+.quiz-opt.wrong{border-color:var(--accent3);background:rgba(255,107,107,0.08);color:var(--accent3);}
+.quiz-result{margin-top:10px;font-size:13px;display:none;padding:8px 12px;border-radius:var(--radius-sm);}
+.quiz-result.good{background:rgba(0,212,160,0.1);color:var(--accent2);}
+.quiz-result.bad{background:rgba(255,107,107,0.1);color:var(--accent3);}
+.bottom-actions{padding:1.25rem 2rem;display:flex;gap:10px;border-top:1px solid var(--border);background:var(--surface2);flex-wrap:wrap;}
+.btn-new{background:var(--accent);border:none;border-radius:var(--radius-sm);color:#fff;padding:8px 18px;font-size:13px;font-family:var(--font-body);font-weight:500;cursor:pointer;transition:opacity 0.15s;}
+.btn-new:hover{opacity:0.88;}
+.btn-new:disabled{opacity:0.5;cursor:not-allowed;}
+.btn-secondary{background:none;border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--muted);padding:8px 16px;font-size:13px;font-family:var(--font-body);cursor:pointer;transition:all 0.15s;}
+.btn-secondary:hover{color:var(--text);}
+.error-state{padding:3rem 2rem;text-align:center;}
+.error-icon{font-size:32px;margin-bottom:12px;}
+.error-title{font-size:16px;font-weight:500;color:var(--text);margin-bottom:6px;}
+.error-msg{font-size:13px;color:var(--muted);margin-bottom:1rem;}
+.error-detail{font-size:12px;color:var(--accent3);background:rgba(255,107,107,0.08);border-radius:var(--radius-sm);padding:8px 12px;margin-bottom:1.5rem;word-break:break-all;}
+@media(max-width:640px){
+  .topbar{padding:0 1rem;}
+  .main-layout{padding:1.25rem 1rem 3rem;}
+  .article-header,.article-body,.vocab-section,.phrase-section,.skills-section,.actions-section,.quiz-section,.bottom-actions{padding-left:1.25rem;padding-right:1.25rem;}
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+  .stat-cell:nth-child(2){border-right:none;}
+  .tips-section{grid-template-columns:1fr;}
+  .tip-box:first-child{border-right:none;border-bottom:1px solid var(--border);}
+  .article-title{font-size:22px;}
+  .setup-card{padding:2rem 1.25rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<div id="setup-screen">
+  <div class="setup-card">
+    <div class="setup-logo">Logistik<span>Blog</span></div>
+    <div class="setup-sub">M.Sc. Technische Logistik · Universität Duisburg-Essen</div>
+    <div class="free-badge">100% Free — Google Gemini API</div>
+
+    <div class="setup-steps">
+      <div class="setup-step"><div class="step-n">1</div><div>Go to <a href="https://aistudio.google.com" target="_blank" style="color:var(--accent)">aistudio.google.com</a> — sign in with your Google account</div></div>
+      <div class="setup-step"><div class="step-n">2</div><div>Click <strong style="color:var(--text)">"Get API Key"</strong> → <strong style="color:var(--text)">"Create API key"</strong> → Copy it</div></div>
+      <div class="setup-step"><div class="step-n">3</div><div>Paste it below — completely free, no credit card, 1500 requests/day</div></div>
+    </div>
+
+    <div class="setup-label">Google Gemini API Key</div>
+    <input type="password" class="setup-input" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off"/>
+    <div class="setup-hint">Your key is saved only in your browser. Nothing is sent to any server except Google's AI API.</div>
+
+    <div class="setup-label">Your Name (optional)</div>
+    <input type="text" class="setup-input" id="nameInput" placeholder="e.g. Ahmad" style="margin-bottom:1.5rem"/>
+
+    <button class="btn-primary" id="startBtn" onclick="startApp()">Start My Daily Blog →</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="progress-bar" id="progressBar"></div>
+  <header class="topbar">
+    <div class="topbar-logo">Logistik<span>Blog</span></div>
+    <div class="topbar-right">
+      <div class="date-chip" id="dateChip"></div>
+      <button class="btn-sm" onclick="showSettings()">Settings</button>
+    </div>
+  </header>
+  <main class="main-layout">
+    <div class="section-eyebrow" style="margin-bottom:10px">Choose a topic</div>
+    <div class="pills-wrap" id="pillsWrap"></div>
+    <div id="contentArea"></div>
+  </main>
+</div>
+
+<script>
+const TOPICS=[
+  {id:'inbound',label:'Inbound',de:'Inbound-Logistik & Warehousing'},
+  {id:'outbound',label:'Outbound',de:'Outbound-Logistik & Kommissionierung'},
+  {id:'inventory',label:'Inventory',de:'Bestandsmanagement & ABC-Analyse'},
+  {id:'sap_ewm',label:'SAP EWM',de:'SAP Extended Warehouse Management'},
+  {id:'sap_tm',label:'SAP TM',de:'SAP Transportation Management'},
+  {id:'scm',label:'SCM & SCOR',de:'Supply Chain Management & SCOR-Modell'},
+  {id:'digitalisierung',label:'Digitalisierung',de:'Digitalisierung & KI in der Logistik'},
+  {id:'powerbi',label:'Power BI',de:'Power BI für Logistik-Analysen'},
+  {id:'python',label:'Python',de:'Python & Datenanalyse in der Logistik'},
+  {id:'sql',label:'SQL',de:'SQL für Supply Chain Analysen'},
+  {id:'lean',label:'Lean',de:'Lean Management & Wertstromanalyse'},
+  {id:'lastmile',label:'Last-Mile',de:'Last-Mile-Delivery & E-Commerce-Logistik'},
+  {id:'nachhaltigkeit',label:'Nachhaltigkeit',de:'Nachhaltige Logistik & CSDDD 2026'},
+  {id:'interview',label:'Interview Prep',de:'Vorstellungsgespräch für Logistik-Jobs'},
+  {id:'deutsch',label:'Deutsch C1',de:'Fachsprache Logistik: C1-Wortschatz'},
+  {id:'incoterms',label:'Incoterms',de:'Incoterms 2020 in der Praxis'},
+  {id:'demand',label:'Demand Planning',de:'Demand Planning & Absatzprognose'},
+  {id:'projekt',label:'Projektmanagement',de:'Projektmanagement in der Logistik'},
+  {id:'resilience',label:'SC Resilience',de:'Supply Chain Resilienz & Risikomanagement'},
+  {id:'ki_jobs',label:'KI & Jobs 2026',de:'KI-Auswirkungen auf Logistik-Berufe 2026'},
+];
+
+const DAYS=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+const MONTHS=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+
+let apiKey='',userName='',activeId='',quizDone={},isLoading=false;
+
+function getDateStr(){const d=new Date();return`${DAYS[d.getDay()]}, ${d.getDate()}. ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;}
+function getTodayKey(){const d=new Date();return`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;}
+function getCacheKey(id){return`lgblog2_${id}_${getTodayKey()}`;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function initSetup(){
+  const k=localStorage.getItem('lgblog2_apikey');
+  const n=localStorage.getItem('lgblog2_name');
+  if(k){document.getElementById('apiKeyInput').value=k;}
+  if(n){document.getElementById('nameInput').value=n;}
+}
+
+function startApp(){
+  const key=document.getElementById('apiKeyInput').value.trim();
+  const name=document.getElementById('nameInput').value.trim();
+  if(!key||key.length<10){alert('Please enter a valid Google Gemini API Key (starts with AIza...)');return;}
+  apiKey=key;userName=name;
+  localStorage.setItem('lgblog2_apikey',key);
+  localStorage.setItem('lgblog2_name',name);
+  document.getElementById('setup-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('dateChip').textContent=getDateStr();
+  // Auto-select today's topic by day of week
+  activeId=TOPICS[new Date().getDay()%TOPICS.length].id;
+  renderPills();
+  loadTopic(activeId);
+}
+
+function showSettings(){
+  document.getElementById('setup-screen').style.display='flex';
+  document.getElementById('app').style.display='none';
+}
+
+function renderPills(){
+  document.getElementById('pillsWrap').innerHTML=TOPICS.map(t=>
+    `<button class="pill${t.id===activeId?' active':''}" onclick="selectTopic('${t.id}')">${t.label}</button>`
+  ).join('');
+}
+
+function selectTopic(id){
+  if(isLoading)return;
+  activeId=id;quizDone={};
+  renderPills();loadTopic(id);
+}
+
+async function loadTopic(id,forceNew=false){
+  if(isLoading)return;
+  if(!forceNew){
+    const cached=localStorage.getItem(getCacheKey(id));
+    if(cached){try{renderEntry(JSON.parse(cached),id);return;}catch(e){}}
+  }
+  isLoading=true;quizDone={};
+  renderLoading(id);animateProgress();
+
+  const topic=TOPICS.find(t=>t.id===id);
+  const greeting=userName?`The user's name is ${userName}.`:'';
+
+  const prompt=`You are an expert logistics professor and German language teacher. ${greeting}
+Create a complete daily blog entry for an M.Sc. Technische Logistik graduate from Universität Duisburg-Essen who is job hunting in Germany in supply chain and logistics.
+
+Topic: ${topic.de}
+
+CRITICAL: Respond ONLY with a single valid JSON object. No markdown, no backticks, no explanation before or after. Pure JSON only.
+
+Required JSON structure:
+{
+  "title": "Article title in German, max 65 characters",
+  "topic_label": "${topic.label}",
+  "article_de": "Full German article 280-320 words at C1 level. Real technical depth, current 2025-2026 facts. Use actual transaction names, KPIs, company names. Use \\n\\n for paragraphs. No generic statements.",
+  "article_en": "English summary 80 words for reference only.",
+  "stats": [
+    {"val": "number or year", "label": "max 5 words description"},
+    {"val": "...", "label": "..."},
+    {"val": "...", "label": "..."},
+    {"val": "...", "label": "..."}
+  ],
+  "vocab": [
+    {"de": "German word or phrase", "en": "English translation", "ex": "German example sentence using this word"},
+    {"de": "...", "en": "...", "ex": "..."},
+    {"de": "...", "en": "...", "ex": "..."},
+    {"de": "...", "en": "...", "ex": "..."},
+    {"de": "...", "en": "...", "ex": "..."},
+    {"de": "...", "en": "...", "ex": "..."}
+  ],
+  "phrase_de": "2-3 sentence German interview phrase, specific to this topic, directly usable in a Vorstellungsgespräch.",
+  "phrase_en": "English translation of the interview phrase.",
+  "skills": [
+    {"title": "Skill name", "body": "Detailed explanation with concrete technical details, SAP transaction codes, formulas, or code examples where relevant. Minimum 3 full sentences. Use <strong> tags for key terms."},
+    {"title": "...", "body": "..."},
+    {"title": "...", "body": "..."},
+    {"title": "...", "body": "..."},
+    {"title": "...", "body": "..."}
+  ],
+  "tip_interview": "Concrete realistic interview tip for this topic. 2-3 sentences.",
+  "tip_anschreiben": "Concrete tip for CV or cover letter. 1-2 sentences.",
+  "actions": [
+    "Heute: specific task completable in 30 minutes today",
+    "Diese Woche: task for this week with a concrete free resource",
+    "Mittelfristig: long-term investment with realistic timeframe"
+  ],
+  "quiz_q": "A multiple choice question testing understanding of the article",
+  "quiz_opts": ["Option A", "Option B", "Option C", "Option D"],
+  "quiz_ans": 1
+}
+
+quiz_ans is the 0-based index of the correct answer.
+All content must be accurate, current (2025-2026), and specific. No hallucination.`;
+
+  try{
+    const res=await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+      {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          contents:[{parts:[{text:prompt}]}],
+          generationConfig:{temperature:0.7,maxOutputTokens:3000}
+        })
+      }
+    );
+
+    if(!res.ok){
+      const err=await res.json().catch(()=>({}));
+      const msg=err?.error?.message||`HTTP ${res.status}`;
+      // Check for common errors
+      if(res.status===400&&msg.includes('API_KEY')){throw new Error('Invalid API Key. Please check your Gemini API key.');}
+      if(res.status===429){throw new Error('Rate limit reached. Please wait a moment and try again.');}
+      throw new Error(msg);
+    }
+
+    const data=await res.json();
+    let raw=data?.candidates?.[0]?.content?.parts?.[0]?.text||'';
+    if(!raw)throw new Error('Empty response from Gemini API');
+
+    // Clean JSON
+    raw=raw.trim();
+    raw=raw.replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/```\s*$/i,'').trim();
+    // Remove any leading/trailing non-JSON content
+    const start=raw.indexOf('{');
+    const end=raw.lastIndexOf('}');
+    if(start>-1&&end>-1)raw=raw.slice(start,end+1);
+
+    const parsed=JSON.parse(raw);
+    localStorage.setItem(getCacheKey(id),JSON.stringify(parsed));
+    isLoading=false;finishProgress();renderEntry(parsed,id);
+
+  }catch(err){
+    isLoading=false;finishProgress();renderError(err.message,id);
+  }
+}
+
+function animateProgress(){
+  const bar=document.getElementById('progressBar');
+  bar.style.width='0';let w=0;
+  const iv=setInterval(()=>{
+    if(!isLoading){clearInterval(iv);return;}
+    w=Math.min(w+(Math.random()*5),88);
+    bar.style.width=w+'%';
+  },250);
+}
+
+function finishProgress(){
+  const bar=document.getElementById('progressBar');
+  bar.style.width='100%';
+  setTimeout(()=>{bar.style.width='0';},700);
+}
+
+const LMSGS=['Artikel wird generiert…','Vokabular wird zusammengestellt…','Skill-Schritte werden ausgearbeitet…','Interview-Tipps werden vorbereitet…','Quiz-Frage wird erstellt…'];
+
+function renderLoading(id){
+  const topic=TOPICS.find(t=>t.id===id);
+  document.getElementById('contentArea').innerHTML=`
+    <div class="content-card">
+      <div class="loading-state">
+        <div class="loader"></div>
+        <div class="loading-title">Artikel wird erstellt…</div>
+        <div class="loading-sub">${esc(topic.de)}</div>
+        <div class="loading-steps">
+          ${LMSGS.map((m,i)=>`<div class="loading-step" style="animation-delay:${i*0.6}s">${m}</div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderError(msg,id){
+  let hint='';
+  if(msg.includes('Invalid API Key')||msg.includes('API_KEY')){
+    hint='<div style="margin-bottom:1rem;font-size:13px;color:var(--muted)">How to fix: Go to <a href="https://aistudio.google.com" target="_blank" style="color:var(--accent)">aistudio.google.com</a> → Get API Key → Create API Key → copy and paste it again.</div>';
+  } else if(msg.includes('Rate limit')){
+    hint='<div style="margin-bottom:1rem;font-size:13px;color:var(--muted)">You hit the free rate limit. Wait 60 seconds and try again.</div>';
+  }
+  document.getElementById('contentArea').innerHTML=`
+    <div class="content-card">
+      <div class="error-state">
+        <div class="error-icon">⚠</div>
+        <div class="error-title">Generation failed</div>
+        <div class="error-msg">Something went wrong with the Gemini API.</div>
+        <div class="error-detail">${esc(msg)}</div>
+        ${hint}
+        <button class="btn-new" onclick="loadTopic('${id}',true)">Try again</button>
+        &nbsp;
+        <button class="btn-secondary" onclick="showSettings()">Check API Key</button>
+      </div>
+    </div>`;
+}
+
+function renderEntry(d,id){
+  const qid='q_'+id+'_'+Date.now();
+  document.getElementById('contentArea').innerHTML=`
+    <div class="content-card">
+      <div class="article-header">
+        <div class="topic-tag">${esc(d.topic_label||id)}</div>
+        <div class="article-title">${esc(d.title)}</div>
+        <div class="article-meta">
+          <span>${getDateStr()}</span>
+          <div class="meta-dot"></div>
+          <span>C1-Niveau</span>
+          <div class="meta-dot"></div>
+          <span>M.Sc. TuL · UDE</span>
+          <div class="meta-dot"></div>
+          <span style="color:var(--accent2)">Gemini AI · Free</span>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        ${d.stats.map(s=>`<div class="stat-cell"><div class="stat-val">${esc(s.val)}</div><div class="stat-lbl">${esc(s.label)}</div></div>`).join('')}
+      </div>
+
+      <div class="article-body">
+        <div class="body-label">
+          Artikel auf Deutsch — zuerst lesen
+          <button class="lang-toggle" onclick="toggleEn(this)">EN anzeigen</button>
+        </div>
+        <div class="de-text">${d.article_de.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')}</div>
+        <div class="en-text">${esc(d.article_en)}</div>
+      </div>
+
+      <div class="vocab-section">
+        <div class="section-eyebrow">Vokabular des Tages</div>
+        <div class="vocab-grid">
+          ${d.vocab.map(v=>`<div class="vocab-item"><div class="vocab-de">${esc(v.de)}</div><div class="vocab-en">${esc(v.en)}</div><div class="vocab-ex">${esc(v.ex)}</div></div>`).join('')}
+        </div>
+      </div>
+
+      <div class="phrase-section">
+        <div class="section-eyebrow">Interview-Satz — 3x laut sprechen</div>
+        <div class="phrase-box">${esc(d.phrase_de)}</div>
+        <div class="phrase-en">${esc(d.phrase_en)}</div>
+        <div class="speak-tip">Record yourself and listen back — your German improves 3x faster.</div>
+      </div>
+
+      <div class="skills-section">
+        <div class="section-eyebrow">5 Skill-Schritte — tiefes technisches Wissen</div>
+        <div>
+          ${d.skills.map((s,i)=>`
+            <div class="skill-item">
+              <div class="skill-num">${i+1}</div>
+              <div>
+                <div class="skill-title">${esc(s.title)}</div>
+                <div class="skill-text">${s.body}</div>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="tips-section">
+        <div class="tip-box">
+          <div class="tip-tag interview">Interview-Tipp</div>
+          <div class="tip-text">${esc(d.tip_interview)}</div>
+        </div>
+        <div class="tip-box">
+          <div class="tip-tag anschreiben">Anschreiben-Tipp</div>
+          <div class="tip-text">${esc(d.tip_anschreiben)}</div>
+        </div>
+      </div>
+
+      <div class="actions-section">
+        <div class="section-eyebrow">Aufgaben</div>
+        ${d.actions.map((a,i)=>{
+          const bc=['today','week','long'],bl=['Heute','Diese Woche','Mittelfristig'];
+          const txt=a.replace(/^(Heute|Diese Woche|Mittelfristig):\s*/i,'');
+          return`<div class="action-item"><div class="action-badge ${bc[i]}">${bl[i]}</div><div class="action-text">${esc(txt)}</div></div>`;
+        }).join('')}
+      </div>
+
+      <div class="quiz-section">
+        <div class="section-eyebrow">Quiz</div>
+        <div class="quiz-q">${esc(d.quiz_q)}</div>
+        <div class="quiz-opts" id="${qid}">
+          ${d.quiz_opts.map((o,i)=>`<button class="quiz-opt" onclick="checkQuiz('${qid}',${i},${d.quiz_ans})">${esc(o)}</button>`).join('')}
+        </div>
+        <div class="quiz-result" id="${qid}_r"></div>
+      </div>
+
+      <div class="bottom-actions">
+        <button class="btn-new" onclick="loadTopic('${id}',true)">Generate new article</button>
+        <button class="btn-secondary" onclick="clearCache('${id}')">Clear today's cache</button>
+      </div>
+    </div>`;
+}
+
+function toggleEn(btn){
+  const en=btn.closest('.article-body').querySelector('.en-text');
+  if(en.style.display==='block'){en.style.display='none';btn.textContent='EN anzeigen';}
+  else{en.style.display='block';btn.textContent='EN ausblenden';}
+}
+
+function checkQuiz(qid,chosen,correct){
+  if(quizDone[qid])return;
+  quizDone[qid]=true;
+  const c=document.getElementById(qid);
+  c.querySelectorAll('.quiz-opt').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===correct)b.classList.add('correct');
+    else if(i===chosen)b.classList.add('wrong');
+  });
+  const r=document.getElementById(qid+'_r');
+  r.style.display='block';
+  r.className='quiz-result '+(chosen===correct?'good':'bad');
+  r.textContent=chosen===correct?'✓ Richtig! Sehr gut.':'✗ Nicht ganz — die richtige Antwort ist markiert.';
+}
+
+function clearCache(id){
+  localStorage.removeItem(getCacheKey(id));
+  loadTopic(id,true);
+}
+
+initSetup();
+</script>
+</body>
+</html>
