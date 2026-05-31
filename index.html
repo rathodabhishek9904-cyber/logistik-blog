@@ -280,7 +280,7 @@ async function loadTopic(id,forceNew=false){
   const topic=TOPICS.find(t=>t.id===id);
   const greeting=userName?`The user's name is ${userName}.`:'';
 
-  const prompt=`You are an expert logistics professor and German language teacher. ${greeting}
+  const prompt=`Du bist ein Logistik-Experte und Deutschlehrer. KRITISCHE ANWEISUNG: Der gesamte Artikel (article_de) MUSS auf Deutsch geschrieben sein - nicht auf Englisch. Wenn du auf Englisch antwortest, ist das ein Fehler. You are an expert logistics professor. ${greeting}
 Create a complete daily blog entry for an M.Sc. Technische Logistik graduate from Universität Duisburg-Essen who is job hunting in Germany in supply chain and logistics.
 
 Topic: ${topic.de}
@@ -291,7 +291,7 @@ Required JSON structure:
 {
   "title": "Article title in German, max 65 characters",
   "topic_label": "${topic.label}",
-  "article_de": "Full German article 280-320 words at C1 level. Real technical depth, current 2025-2026 facts. Use actual transaction names, KPIs, company names. Use \\n\\n for paragraphs. No generic statements.",
+  "article_de": "PFLICHT: Vollständiger Artikel AUF DEUTSCH (nicht Englisch!), 280-320 Wörter, C1-Niveau. Echte technische Details, aktuelle Fakten 2025-2026. SAP-Transaktionsnamen, KPIs, Firmennamen auf Deutsch. Absätze mit \\n\\n trennen. Keine allgemeinen Aussagen. SPRACHE: DEUTSCH",
   "article_en": "English summary 80 words for reference only.",
   "stats": [
     {"val": "number or year", "label": "max 5 words description"},
